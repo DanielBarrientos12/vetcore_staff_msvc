@@ -1,0 +1,52 @@
+services:
+  vetcore_staff_msvc:
+    build: .
+    container_name: vetcore_staff_msvc
+    restart: always
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      DB_NAME: vetcore_staff_db
+      DB_USER: vetcore_staff_user
+      DB_PASSWORD: vetcore_pass
+      DB_HOST: mysql_staff_container
+      DB_PORT: 3306
+      RABBITMQ_URL: amqp://rabbitmq_container:5672
+      JWT_SECRET: a8225db5b40aaae0e5a1eb0dddacf63b
+    depends_on:
+      - mysql_staff_container
+      - rabbitmq_container
+    networks:
+      - vetcore_network
+
+  mysql_staff_container:
+    image: mysql:8.0
+    container_name: mysql_staff_container
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: vetcore_staff_db
+      MYSQL_USER: vetcore_staff_user
+      MYSQL_PASSWORD: vetcore_pass
+    ports:
+      - "3311:3306"
+    volumes:
+      - mysql_staff_data:/var/lib/mysql
+    networks:
+      - vetcore_network
+
+  rabbitmq_container:
+    image: rabbitmq:3-management
+    container_name: rabbitmq_container
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - vetcore_network
+
+networks:
+  vetcore_network:
+    driver: bridge
+
+volumes:
+  mysql_staff_data:
